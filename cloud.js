@@ -84,6 +84,11 @@ export const cloud = {
       batch.set(this._doc(...path), data); bytes += n; count++; done++;
     }
     await flush();
+    // 다시 올릴 때 문제 묶음 수가 줄면 예전 묶음(c3, c4…)이 남아 중복되므로 지운다
+    try {
+      const stale = (await this._docs(this._col('studyPacks', id, 'probs'))).filter(c => !(c.o < chunks.length));
+      if (stale.length) { const b = fb.writeBatch(db); stale.forEach(c => b.delete(this._doc('studyPacks', id, 'probs', c.id))); await b.commit(); }
+    } catch (e) { console.warn('예전 문제 묶음 정리 실패', e); }
     onProgress(1);
     return version;
   },
@@ -103,7 +108,8 @@ export const cloud = {
     const units = JSON.parse(m.outlineJson).map(u => ({
       ...u, sections: u.sections.map(s => ({ ...s, html: (S[s.id] || {}).html || '<p>(이 절의 본문을 받지 못했습니다)</p>', idx: JSON.parse((S[s.id] || {}).idx || '[]') })),
     }));
-    const problems = probs.sort((a, b) => a.o - b.o).flatMap(c => JSON.parse(c.json));
+    const nCh = (m.counts || {}).probChunks;
+    const problems = probs.filter(c => nCh == null || c.o < nCh).sort((a, b) => a.o - b.o).flatMap(c => JSON.parse(c.json));
     const F = {}; figs.forEach(f => { F[f.k] = { src: f.src, w: f.w, h: f.h }; });
     if (problems.length !== (m.counts || {}).probs) console.warn('문제 수가 목록 정보와 다릅니다', problems.length, m.counts);
     return { format: 'studyhater-pack', v: 1, version: m.version, meta: JSON.parse(m.metaJson), units, problems, figs: F };
