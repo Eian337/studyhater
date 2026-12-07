@@ -3,7 +3,7 @@
 import { idb } from './idb.js';
 import { cloud, hasCloud } from './cloud.js';
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -288,11 +288,11 @@ function player(app, rawId) {
   let Q = queue(); if (!Q.includes(id)) Q = [id]; const i = Q.indexOf(id);
   $('#tt').textContent = `${i + 1} / ${Q.length} · ${KIND[p.type] || ''}`;
   const secs = [p.sec, ...(p.secs || [])].filter(x => SEC[x]);
-  app.innerHTML = `<div class="card"><div class="qhead"><span class="tag src">${esc(UNIT[p.unit]?.short || '')}</span><span class="tag ${p.src === '변형' ? 'var' : 'src'}">${esc(p.src || '')}</span>${(p.tags || []).map(tagHTML).join('')}<span style="flex:1"></span><button class="ib${isOn('pf', id) ? ' on' : ''}" id="pfv" aria-label="즐겨찾기">${isOn('pf', id) ? '★' : '☆'}</button></div>
+  app.innerHTML = `<div class="pvw" id="pvw"><div class="pq"><div class="card"><div class="qhead"><span class="tag src">${esc(UNIT[p.unit]?.short || '')}</span><span class="tag ${p.src === '변형' ? 'var' : 'src'}">${esc(p.src || '')}</span>${(p.tags || []).map(tagHTML).join('')}<span style="flex:1"></span><button class="ib${isOn('pf', id) ? ' on' : ''}" id="pfv" aria-label="즐겨찾기">${isOn('pf', id) ? '★' : '☆'}</button></div>
   ${p.title ? `<b>${esc(p.title)}</b>` : ''}<div class="stem">${p.stem || ''}</div>${figsHTML(p)}<div id="pbody"></div></div>
-  <button class="sec2" id="inkb" style="width:100%">✏️ 필기 열기</button><div id="inkh"></div>
   ${secs.length ? `<div class="row" style="margin:10px 0">${secs.map(s => `<button class="sec2" data-h="${H('s/' + s)}">📚 ${esc(UNIT[SEC[s].u].short)} ${SEC[s].n ?? ''}절 개념</button>`).join('')}</div>` : ''}
-  <div class="nav2"><button id="pv" ${i > 0 ? '' : 'disabled'}>← 이전</button><button id="pl">목록</button><button class="pri" id="nx">${i < Q.length - 1 ? '다음 →' : '끝'}</button></div>`;
+  <div class="nav2"><button id="pv" ${i > 0 ? '' : 'disabled'}>← 이전</button><button id="pl">목록</button><button class="pri" id="nx">${i < Q.length - 1 ? '다음 →' : '끝'}</button></div></div>
+  <div class="pink"><button class="sec2" id="inkb" style="width:100%">✏️ 필기 열기</button><div id="inkh"></div></div></div>`;
   const B = $('#pbody'); if (p.type === 'mc') mc(B, p); else parts(B, p);
   fig(app); bindH(app);
   $('#pfv').onclick = e => { const on = toggle('pf', id); e.target.textContent = on ? '★' : '☆'; e.target.classList.toggle('on', on); };
@@ -345,6 +345,7 @@ function parts(B, p) {
 let INK = null;
 function openInk(host, pid) {
   lsSet('sh:inkopen', true); const key = PID + '|' + pid;
+  $('#pvw')?.classList.add('on'); $('#app').classList.add('split');
   host.innerHTML = `<div class="ink" id="ink"><div class="itb"><button data-t="pen" class="on" title="펜">✒️</button><button data-c="#17202f"><span class="cl" style="background:#17202f"></span></button><button data-c="#1f5fd1"><span class="cl" style="background:#1f5fd1"></span></button><button data-c="#d23b2b"><span class="cl" style="background:#d23b2b"></span></button><input type="range" min="1" max="12" value="3" id="iw" aria-label="굵기"><button data-t="er" title="지우개">🧽</button><button id="iu" title="실행 취소">↶</button><button id="ic" title="전체 지우기">🗑</button><button id="if" title="크게">⛶</button><button id="ix" title="손가락 필기">☝️</button></div><div class="cvw" id="cvw"><canvas id="cv"></canvas></div></div><p class="hint">펜·마우스로 쓰면 문제별로 이 기기에 자동 저장됩니다. 손가락으로 쓰려면 ☝️를 켜세요. 화면 이동은 필기 칸 바깥을 밀면 됩니다.</p>`;
   const cv = $('#cv'), wrap = $('#cvw'), cx = cv.getContext('2d');
   let S = [], cur = null, tool = 'pen', col = '#17202f', w = 3, finger = lsGet('sh:finger', false), dpr = 1, tm = 0;
@@ -373,7 +374,7 @@ function openInk(host, pid) {
   idb.get('ink', key).then(v => { if (v && v.s) { S = v.s; redraw(); } }).catch(() => {});
   INK = { stop: () => { ro.disconnect(); clearTimeout(tm); idb.set('ink', key, { s: S }).catch(() => {}); document.body.style.overflow = ''; } };
 }
-function stopInk() { if (INK) { INK.stop(); INK = null; } document.onkeydown = null; }
+function stopInk() { if (INK) { INK.stop(); INK = null; } document.onkeydown = null; $('#pvw')?.classList.remove('on'); $('#app')?.classList.remove('split'); }
 
 // ---------- 설정 ----------
 function settings(app, global) {

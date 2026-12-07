@@ -4,7 +4,7 @@
 // 정리할 때도 'studyhater-' 캐시만 지웁니다(Planerr의 'study-planner-' 캐시는 건드리지 않음).
 // 자료(pack)는 여기가 아니라 IndexedDB에 저장됩니다.
 
-const VERSION = 'v1.0.1';
+const VERSION = 'v1.0.2';
 const CACHE = `studyhater-${VERSION}`;
 const SHELL = [
   './', './index.html', './app.js', './cloud.js', './idb.js', './config.js', './vendor/firebase.js',

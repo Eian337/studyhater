@@ -130,6 +130,9 @@ body.mask .doc #body strong.rv{background:var(--midbg);color:var(--bad)}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-weight:700;z-index:120;font-size:.9em}
 @media(max-width:420px){.big2{grid-template-columns:1fr}.doc{padding:4px 12px 14px}}
 @media print{.bar,.nav2,.ink{display:none!important}}
+/* 넓은 화면: 문제(왼쪽) | 필기(오른쪽). 좁은 화면은 문제 → 필기 → 이동 버튼 순서 */
+.pvw{display:flex;flex-direction:column}.pq{display:contents}.pink{order:2}.pvw .nav2{order:3}
+@media(min-width:900px){.wrap.split{max-width:1600px;padding-bottom:14px}.pvw.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}.pvw.on .pq{display:block}.pvw.on .pink{position:sticky;top:calc(env(safe-area-inset-top) + 62px);height:calc(100vh - env(safe-area-inset-top) - 76px);height:calc(100dvh - env(safe-area-inset-top) - 76px);display:flex;flex-direction:column;gap:8px}.pvw.on #inkh{flex:1;min-height:0;display:flex;flex-direction:column}.pvw.on .ink{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}.pvw.on .cvw{flex:1;height:auto;min-height:0}.pvw.on .pink .hint{display:none}}
 
 .login{display:grid;gap:8px}.login input{font:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 12px}
 .pack .row{gap:6px}.pack .sec2,.pack .pri{min-height:40px;padding:7px 12px;font-size:.92em}
